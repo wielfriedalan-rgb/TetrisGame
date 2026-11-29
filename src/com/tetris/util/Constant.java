@@ -7,13 +7,13 @@ public class Constant {
 	public static final int CASE_SIZE = 30;
 	public static final int COLUMNS = 10;
 	public static final int LINES = 20;
-	public static final int beginnerDelay = 800;
-	public static final int intermediateDelay = 500;
-	public static final int professionalDelay = 300;
-	public static final int delayLimiter = 120;
+	public static final int beginnerDelay = 700;
+	public static final int intermediateDelay = 450;
+	public static final int professionalDelay = 200;
+	public static final int delayLimiter = 100;
 	public static final int coefficientScore = 100;
 	public static final int coefficientScoreBonus = 50;
-	public static final int decrementTime = 15;
+	public static final int decrementTime = 20;
 	public static final String[] OPTIONS = {"Debutant", "Intermediaire", "Professionnel"};
 	public static final String[] GAMEOVER = {"Rejouer", "Annuler"};
 	
