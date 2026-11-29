@@ -19,8 +19,8 @@ jobs:
       - name: Installer WiX 
         run : choco install wixtoolset -y
       - name: Generer l'installeur .exe
-        run: jpackage --type exe --name Tetris --input . --main-jar TetrisGame.jar --main-class com.tetris.Tetris --win-shortcut --win-menu
+        run: jpackage --type exe --name Tetris --app-version "1.0.${{ github.run_number}}" --input . --main-jar TetrisGame.jar --main-class com.tetris.Tetris --win-shortcut --win-menu
       - uses: actions/upload-artifact@v4
         with:
-          name: Tetris-Installer
+          name: Tetris-Installer-${{ github.run_number}}
           path: "*.exe"
