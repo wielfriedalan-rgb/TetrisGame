@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
+import java.util.prefs.Preferences;
 
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
@@ -28,6 +29,7 @@ public class PanelGame extends JPanel {
 	private int initialDelay;
 	private int delay;
 	private PanelInfo panelInfo;
+	private int bestScore;
 	private Timer timeDown = new Timer(delay, e -> {
 		if(canPut(piece, pieceX, pieceY + 1)) {
 			pieceY++;
@@ -44,6 +46,10 @@ public class PanelGame extends JPanel {
 			newPiece();
 			if(!canPut(piece, pieceX, pieceY)) {
 				((Timer) e.getSource()).stop();
+				if(score>bestScore) {
+					bestScore = score;
+					Preferences.userNodeForPackage(Tetris.class).putInt("bestScore", bestScore);
+				}
 				System.out.println("Partie Termine !");
 				String[] gameOver = Constant.GAMEOVER.clone();
 				int choice = JOptionPane.showOptionDialog(
@@ -66,6 +72,7 @@ public class PanelGame extends JPanel {
 		this.panelInfo = panelInfo;
 		this.initialDelay = initialDelay;
 		this.delay = initialDelay;
+		this.bestScore = Preferences.userNodeForPackage(Tetris.class).getInt("bestScore", 0);
 		
 		setPreferredSize(new Dimension(
 			Constant.COLUMNS * Constant.CASE_SIZE,
@@ -175,7 +182,7 @@ public class PanelGame extends JPanel {
 		nextPiece = randomPiece();
 		pieceX = (int) (Math.random() * (Constant.COLUMNS - piece[0].length + 1));
 		pieceY = 0;
-		panelInfo.update(score, level, nextPiece);
+		panelInfo.update(score, level, nextPiece, bestScore);
 	}
 	
 	private void fixPiece() {
