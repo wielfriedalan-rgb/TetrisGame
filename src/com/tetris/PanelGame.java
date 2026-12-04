@@ -1,17 +1,25 @@
 package com.tetris;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.util.prefs.Preferences;
 
 import javax.swing.AbstractAction;
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import com.tetris.util.Constant;
@@ -84,6 +92,7 @@ public class PanelGame extends JPanel {
 		linkKey("RIGHT", "right", 1, 0);
 		linkKey("DOWN", "down", 0, 1);
 		linkKey("UP", "up");
+		linkKey("ESCAPE", "pause");
 		
 		newPiece();
 		
@@ -146,13 +155,50 @@ public class PanelGame extends JPanel {
 		getActionMap().put(actionName, new AbstractAction() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[][] rotatePiece = Util.rotatePiece(piece);
-				if(canPut(rotatePiece, pieceX, pieceY)) {
-					piece = rotatePiece;
+				if(actionName=="up") {
+					int[][] rotatePiece = Util.rotatePiece(piece);
+					if(canPut(rotatePiece, pieceX, pieceY)) {
+						piece = rotatePiece;
+						repaint();
+					}
+				} else if(actionName=="pause") {
+					setPause();
 					repaint();
 				}
 			}
 		});
+	}
+	
+	private void setPause() {
+		timeDown.stop();
+		JDialog pauseDialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Pause", true);
+		pauseDialog.setLayout(new BorderLayout());
+		pauseDialog.getContentPane().setBackground(new Color(38, 38, 52));
+		
+		JLabel message = new JLabel("Partie en pause", SwingConstants.CENTER);
+		message.setForeground(Color.WHITE);
+		message.setFont(new Font("SansSerif", Font.BOLD, 18));
+		
+		JButton continueBtn = new JButton("Continuer");
+		continueBtn.addActionListener(e -> {
+			pauseDialog.dispose();
+			timeDown.start();
+		});
+		JButton newGameBtn = new JButton("Recommencer");
+		newGameBtn.addActionListener(e -> restart());
+		JButton exitBtn = new JButton("Quitter");
+		exitBtn.addActionListener(e -> System.exit(0));
+		JPanel buttons = new JPanel();
+		buttons.add(continueBtn);
+		buttons.add(newGameBtn);
+		buttons.add(exitBtn);
+		
+		pauseDialog.add(message, BorderLayout.CENTER);
+		pauseDialog.add(buttons, BorderLayout.SOUTH);
+		pauseDialog.setSize(400
+			, 150);
+		pauseDialog.setLocationRelativeTo(this);
+		pauseDialog.setVisible(true);
 	}
 	
 	private void movePiece(int dx, int dy) {
@@ -271,6 +317,7 @@ public class PanelGame extends JPanel {
 				}
 			}
 		}
+		
 		g.dispose();
 	}
 	
