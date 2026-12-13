@@ -15,6 +15,7 @@ public class PanelInfo extends JPanel{
 	private int score = 0;
 	private int level = 1;
 	private int[][] nextPiece;
+	private int nextPieceColorIndex;
 	private String initialLevel;
 	private int bestScore;
 	private static final long serialVersionUID = 1L;
@@ -25,10 +26,11 @@ public class PanelInfo extends JPanel{
 		setBackground(new Color(38, 38, 52));
 	}
 	
-	public void update(int score, int level, int[][] nextPiece, int bestScore) {
+	public void update(int score, int level, int[][] nextPiece, int nextPieceColorIndex, int bestScore) {
 		this.score = score;
 		this.level = level;
 		this.nextPiece = nextPiece;
+		this.nextPieceColorIndex = nextPieceColorIndex;
 		this.bestScore = bestScore;
 		repaint();
 	}
@@ -50,7 +52,7 @@ public class PanelInfo extends JPanel{
 					if(nextPiece[line][column]==1) {
 						int x = Constant.LINE_ORIGIN + column * Constant.CASE_SIZE;
 						int y = (4 * Constant.CASE_SIZE) + line * Constant.CASE_SIZE;
-						g.setColor(Color.CYAN);
+						g.setColor(Constant.COLORS[nextPieceColorIndex]);
 						g.fillRect(x, y, Constant.CASE_SIZE, Constant.CASE_SIZE);
 						g.setColor(Color.BLACK);
 						g.drawRect(x, y, Constant.CASE_SIZE, Constant.CASE_SIZE);

@@ -1,5 +1,7 @@
 package com.tetris.util;
 
+import java.awt.Color;
+
 public class Constant {
 
 /*	unite variables utilise dans le programme entier : */
@@ -47,7 +49,7 @@ public class Constant {
 				{1,1,0},
 				{0,0,0}
 			},
-			//J
+			//Z
 			{
 				{1,1,0},
 				{0,1,1},
@@ -65,6 +67,16 @@ public class Constant {
 				{1,1,1},
 				{0,0,0}
 			}
+	};
+
+	public static final Color[] COLORS = {
+			new Color(160, 0, 200), //T
+			new Color(255, 140, 0), //L
+			new Color(30, 100, 220), //J
+			new Color(0, 200, 0), //S
+			new Color(220, 20, 20), //Z
+			new Color(255, 220, 0), //O
+			Color.CYAN //I
 	};
 	
 }

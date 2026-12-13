@@ -31,6 +31,8 @@ public class PanelGame extends JPanel {
 	private int[][] piece;
 	private int[][] nextPiece;
 	private int pieceX, pieceY;
+	private int pieceColorIndex;
+	private int nextPieceColorIndex;
 	private int[][] stage = new int[Constant.LINES][Constant.COLUMNS];
 	private int score = 0;
 	private int level = 1;
@@ -81,7 +83,7 @@ public class PanelGame extends JPanel {
 		this.initialDelay = initialDelay;
 		this.delay = initialDelay;
 		this.bestScore = Preferences.userNodeForPackage(Tetris.class).getInt("bestScore", 0);
-		
+
 		setPreferredSize(new Dimension(
 			Constant.COLUMNS * Constant.CASE_SIZE,
 			Constant.LINES * Constant.CASE_SIZE
@@ -93,6 +95,7 @@ public class PanelGame extends JPanel {
 		linkKey("DOWN", "down", 0, 1);
 		linkKey("UP", "up");
 		linkKey("ESCAPE", "pause");
+		linkKey("SPACE", "hard_drop");
 		
 		newPiece();
 		
@@ -131,7 +134,7 @@ public class PanelGame extends JPanel {
 				if(caseX < 0 || caseX >= nColumns || caseY < 0 || caseY >= nLines) {
 					return false;
 				}
-				if(stage[caseY][caseX] == 1) {
+				if(stage[caseY][caseX] != 0) {
 					return false;
 				}
 			}
@@ -164,6 +167,11 @@ public class PanelGame extends JPanel {
 				} else if(actionName=="pause") {
 					setPause();
 					repaint();
+				} else if(actionName=="hard_drop"){
+					while(canPut(piece, pieceX, pieceY + 1)){
+						pieceY++;
+					}
+					repaint();
 				}
 			}
 		});
@@ -174,7 +182,7 @@ public class PanelGame extends JPanel {
 		JDialog pauseDialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Pause", true);
 		pauseDialog.setLayout(new BorderLayout());
 		pauseDialog.getContentPane().setBackground(new Color(38, 38, 52));
-		
+
 		JLabel message = new JLabel("Partie en pause", SwingConstants.CENTER);
 		message.setForeground(Color.WHITE);
 		message.setFont(new Font("SansSerif", Font.BOLD, 18));
@@ -184,10 +192,22 @@ public class PanelGame extends JPanel {
 			pauseDialog.dispose();
 			timeDown.start();
 		});
+
+		pauseDialog.getRootPane().registerKeyboardAction(
+			e -> continueBtn.doClick(),
+			KeyStroke.getKeyStroke("ESCAPE"),
+			JComponent.WHEN_IN_FOCUSED_WINDOW
+		);
+
 		JButton newGameBtn = new JButton("Recommencer");
-		newGameBtn.addActionListener(e -> restart());
+		newGameBtn.addActionListener(e -> {
+			pauseDialog.dispose();
+			restart();
+		});
+
 		JButton exitBtn = new JButton("Quitter");
 		exitBtn.addActionListener(e -> System.exit(0));
+
 		JPanel buttons = new JPanel();
 		buttons.add(continueBtn);
 		buttons.add(newGameBtn);
@@ -217,25 +237,27 @@ public class PanelGame extends JPanel {
 		for(int i=0; i<Constant.FORMES[index].length; i++) {
 			form[i] = Constant.FORMES[index][i].clone();
 		}
+		nextPieceColorIndex = index;
 		return form;
 	}
 	
 	private void newPiece() {
 		if(nextPiece == null) {
-			nextPiece = randomPiece();;
+			nextPiece = randomPiece();
 		}
 		piece = nextPiece;
+		pieceColorIndex = nextPieceColorIndex;
 		nextPiece = randomPiece();
 		pieceX = (int) (Math.random() * (Constant.COLUMNS - piece[0].length + 1));
 		pieceY = 0;
-		panelInfo.update(score, level, nextPiece, bestScore);
+		panelInfo.update(score, level, nextPiece, nextPieceColorIndex, bestScore);
 	}
 	
 	private void fixPiece() {
 		for(int line=0; line<piece.length; line++) {
 			for(int column=0; column<piece[line].length; column++) {
 				if(piece[line][column] == 1) {
-					stage[pieceY + line][pieceX + column] = 1;
+					stage[pieceY + line][pieceX + column] = pieceColorIndex + 1;
 				}
 			}
 		}
@@ -278,6 +300,7 @@ public class PanelGame extends JPanel {
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.setColor(new Color(70, 70, 85));
 		
+		//Dessin des reperes
 		for(int colonne=0; colonne<=Constant.COLUMNS; colonne++) { //	lignes verticales de la grille
 			int x = colonne * Constant.CASE_SIZE;
 			g.drawLine(x, 0, x, Constant.LINES * Constant.CASE_SIZE);
@@ -293,8 +316,8 @@ public class PanelGame extends JPanel {
 			for(int column=0; column<columns; column++) {
 				int x = column * Constant.CASE_SIZE;
 				int y = line * Constant.CASE_SIZE;
-				if(stage[line][column] == 1) {
-					g.setColor(Color.CYAN);
+				if(stage[line][column] != 0) {
+					g.setColor(Constant.COLORS[stage[line][column] - 1]);
 					g.fillRect(x,  y,  Constant.CASE_SIZE, Constant.CASE_SIZE);
 				}
 				g.setColor(Color.BLACK);
@@ -309,7 +332,7 @@ public class PanelGame extends JPanel {
 					int x = (pieceX + column) * Constant.CASE_SIZE;
 					int y = (pieceY + line) * Constant.CASE_SIZE;
 					
-					g.setColor(Color.CYAN);
+					g.setColor(Constant.COLORS[pieceColorIndex]);
 					g.fillRect(x, y, Constant.CASE_SIZE, Constant.CASE_SIZE);
 					
 					g.setColor(Color.BLACK);
