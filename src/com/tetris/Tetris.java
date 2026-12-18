@@ -28,25 +28,30 @@ public class Tetris {
 			String initialLevel;
 			
 			switch(choice) {
+				case 0 : initialDelay = Constant.beginnerDelay;
+						initialLevel = options[0].toUpperCase();
+						break;
 				case 1 : initialDelay = Constant.intermediateDelay;
 						initialLevel = options[1].toUpperCase();
 						break;
 				case 2 : initialDelay = Constant.professionalDelay;
 						initialLevel = options[2].toUpperCase();
 						break;
-				default : initialDelay = Constant.beginnerDelay;
-						initialLevel = options[0].toUpperCase();
+				default : initialDelay = Constant.expertDelay;
+						initialLevel = options[3].toUpperCase();
 						break;
 			}
 			
-			JFrame window = new JFrame("Tetris Game");
-			window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+			JFrame window = new JFrame("Tetris Game : " + initialLevel);
+			window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 			window.setLayout(new BorderLayout());
 			
-			PanelInfo panelInfo = new PanelInfo(initialLevel);
+			PanelInfo panelInfo = new PanelInfo();
 			PanelGame panelGame = new PanelGame(initialDelay, panelInfo);
 			window.add(panelGame, BorderLayout.CENTER);
 			window.add(panelInfo, BorderLayout.EAST);
+
+			panelGame.registerWindowListener(window);
 			
 			window.pack();
 			window.setResizable(false);

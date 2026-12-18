@@ -12,12 +12,17 @@ public class Constant {
 	public static final int beginnerDelay = 800;
 	public static final int intermediateDelay = 500;
 	public static final int professionalDelay = 300;
+	public static final int expertDelay = 150;
 	public static final int delayLimiter = 150;
+	public static final int expertDelayLimiter = 70;
+	public static final int delayLockTimer = 60;
+	public static final int expertDelayLockTimer = 50;
 	public static final int coefficientScore = 100;
 	public static final int coefficientScoreBonus = 50;
 	public static final int decrementTime = 20;
-	public static final String[] OPTIONS = {"Debutant", "Intermediaire", "Professionnel"};
+	public static final String[] OPTIONS = {"Debutant", "Intermediaire", "Professionnel", "Expert"};
 	public static final String[] GAMEOVER = {"Rejouer", "Annuler"};
+	public static final int[] OFFSET = {0,-1, 1};
 	
 	// PanelInfo
 	public static final int FONT_SIZE = 16;
